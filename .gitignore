@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Web / PWA
+node_modules/
+.next/
+.vite/
+.expo/
+*.tsbuildinfo
+android/app/build/
+android/.gradle/
+*.apk
+*.aab
+
+# Embedded / PlatformIO / Arduino
+.pio/
+.vscode/
+*.bin
+*.elf
+
+# Secrets & local runtime state
+.env
+.env.*
+!.env.example
+!*/.env.example
+data/.admin_state.json
+*.pem
+*serviceAccount*.json
+*firebase-adminsdk*.json
+google-services.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
