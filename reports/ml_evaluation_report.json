@@ -1,0 +1,523 @@
+{
+  "generated_at": "2026-12-25T03:51:52.122835+06:00",
+  "nilm_evaluation": {
+    "trained_at": "2026-12-24T21:51:50.763135+00:00",
+    "dataset_source": "calibration_real.csv",
+    "is_real_calibrated": true,
+    "total_samples": 40,
+    "num_classes": 3,
+    "classes": [
+      "MSI PRO MP225",
+      "PREDATORLAPTOP",
+      "XIAOMI 45W"
+    ],
+    "feature_names": [
+      "Power (W)",
+      "Power Factor (PF)",
+      "Apparent Power S (VA)",
+      "Non-Active Power N (VAR)"
+    ],
+    "evaluation_mode": "stratified_5_fold_oof_cv",
+    "status_note": "Evaluated via 5-fold Stratified out-of-fold cross-validation.",
+    "random_forest": {
+      "n_estimators": 100,
+      "max_depth": 8,
+      "train_accuracy": 1.0,
+      "cv_folds": 5,
+      "cv_accuracy": 1.0,
+      "feature_importance": {
+        "power": 0.2491,
+        "pf": 0.2829,
+        "apparent_va": 0.2447,
+        "non_active_var": 0.2234
+      }
+    },
+    "knn_benchmark": {
+      "n_neighbors": 3,
+      "train_accuracy": 1.0,
+      "cv_folds": 5,
+      "cv_accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "evaluation_mode": "stratified_5_fold_oof_cv",
+      "labels": [
+        "MSI PRO MP225",
+        "PREDATORLAPTOP",
+        "XIAOMI 45W"
+      ],
+      "matrix": [
+        [
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    "classification_report": {
+      "MSI PRO MP225": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "PREDATORLAPTOP": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 8.0
+      },
+      "XIAOMI 45W": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 8.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 40.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 40.0
+      }
+    },
+    "baselines": {
+      "MSI PRO MP225": {
+        "samples": 24,
+        "mean_power_w": 11.69,
+        "std_power_w": 5.15,
+        "min_power_w": 7.0,
+        "max_power_w": 18.9,
+        "mean_pf": 0.417,
+        "std_pf": 0.062,
+        "min_pf": 0.35,
+        "max_pf": 0.5,
+        "mean_apparent_va": 26.91,
+        "mean_non_active_var": 24.16
+      },
+      "PREDATORLAPTOP": {
+        "samples": 8,
+        "mean_power_w": 67.12,
+        "std_power_w": 4.76,
+        "min_power_w": 57.1,
+        "max_power_w": 72.1,
+        "mean_pf": 0.816,
+        "std_pf": 0.013,
+        "min_pf": 0.79,
+        "max_pf": 0.83,
+        "mean_apparent_va": 82.16,
+        "mean_non_active_var": 47.35
+      },
+      "XIAOMI 45W": {
+        "samples": 8,
+        "mean_power_w": 32.02,
+        "std_power_w": 0.39,
+        "min_power_w": 31.8,
+        "max_power_w": 32.7,
+        "mean_pf": 0.6,
+        "std_pf": 0.0,
+        "min_pf": 0.6,
+        "max_pf": 0.6,
+        "mean_apparent_va": 53.38,
+        "mean_non_active_var": 42.7
+      }
+    }
+  },
+  "anomaly_summary": {
+    "total_history_rows": 500,
+    "valid_voltage_rows": 500,
+    "active_load_rows": 499,
+    "filtered_zero_v_rows": 0,
+    "filtered_corrupt_rows": 0,
+    "isolation_forest_ready": true,
+    "anomaly_count": 6,
+    "normal_count": 493
+  },
+  "berc_worked_examples": {
+    "50_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 50.0,
+      "total_bdt": 231.5,
+      "effective_rate_bdt": 4.63,
+      "marginal_rate_bdt": 4.63,
+      "active_slab": "Lifeline (0\u201350 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 50.0,
+          "cost_bdt": 231.5
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "75_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 75.0,
+      "total_bdt": 394.5,
+      "effective_rate_bdt": 5.26,
+      "marginal_rate_bdt": 5.26,
+      "active_slab": "Step 1 (0\u201375 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "120_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 120.0,
+      "total_bdt": 777.0,
+      "effective_rate_bdt": 6.47,
+      "marginal_rate_bdt": 8.5,
+      "active_slab": "Step 2 (76\u2013200 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 45.0,
+          "cost_bdt": 382.5
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "250_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 250.0,
+      "total_bdt": 1912.0,
+      "effective_rate_bdt": 7.65,
+      "marginal_rate_bdt": 9.1,
+      "active_slab": "Step 3 (201\u2013300 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 125.0,
+          "cost_bdt": 1062.5
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 50.0,
+          "cost_bdt": 455.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "350_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 350.0,
+      "total_bdt": 2848.0,
+      "effective_rate_bdt": 8.14,
+      "marginal_rate_bdt": 9.62,
+      "active_slab": "Step 4 (301\u2013400 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 125.0,
+          "cost_bdt": 1062.5
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 100.0,
+          "cost_bdt": 910.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 50.0,
+          "cost_bdt": 481.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "500_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 500.0,
+      "total_bdt": 4830.0,
+      "effective_rate_bdt": 9.66,
+      "marginal_rate_bdt": 15.01,
+      "active_slab": "Step 5 (401\u2013600 kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 125.0,
+          "cost_bdt": 1062.5
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 100.0,
+          "cost_bdt": 910.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 100.0,
+          "cost_bdt": 962.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 100.0,
+          "cost_bdt": 1501.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        }
+      ]
+    },
+    "650_kwh": {
+      "tariff_authority": "BERC (LT-A, June 2026)",
+      "units_kwh": 650.0,
+      "total_bdt": 7198.5,
+      "effective_rate_bdt": 11.07,
+      "marginal_rate_bdt": 17.35,
+      "active_slab": "Step 6 (600+ kWh)",
+      "breakdown": [
+        {
+          "slab": "Lifeline (0\u201350 kWh)",
+          "rate_bdt": 4.63,
+          "units_kwh": 0.0,
+          "cost_bdt": 0.0
+        },
+        {
+          "slab": "Step 1 (0\u201375 kWh)",
+          "rate_bdt": 5.26,
+          "units_kwh": 75.0,
+          "cost_bdt": 394.5
+        },
+        {
+          "slab": "Step 2 (76\u2013200 kWh)",
+          "rate_bdt": 8.5,
+          "units_kwh": 125.0,
+          "cost_bdt": 1062.5
+        },
+        {
+          "slab": "Step 3 (201\u2013300 kWh)",
+          "rate_bdt": 9.1,
+          "units_kwh": 100.0,
+          "cost_bdt": 910.0
+        },
+        {
+          "slab": "Step 4 (301\u2013400 kWh)",
+          "rate_bdt": 9.62,
+          "units_kwh": 100.0,
+          "cost_bdt": 962.0
+        },
+        {
+          "slab": "Step 5 (401\u2013600 kWh)",
+          "rate_bdt": 15.01,
+          "units_kwh": 200.0,
+          "cost_bdt": 3002.0
+        },
+        {
+          "slab": "Step 6 (600+ kWh)",
+          "rate_bdt": 17.35,
+          "units_kwh": 50.0,
+          "cost_bdt": 867.5
+        }
+      ]
+    }
+  },
+  "figures": [
+    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/nilm_decision_boundary.png",
+    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/nilm_model_evaluation.png",
+    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/berc_tariff_curve.png",
+    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/isolation_forest_scores.png"
+  ]
+}
