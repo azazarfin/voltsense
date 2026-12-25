@@ -135,6 +135,7 @@ class NILMClassifier:
         rf = RandomForestClassifier(
             n_estimators=100,
             max_depth=8,
+            class_weight="balanced_subsample",
             random_state=42,
         )
         rf.fit(X, y)
@@ -155,6 +156,7 @@ class NILMClassifier:
             grp_p = grp["Power"].to_numpy(dtype=float)
             grp_pf = grp["PF"].to_numpy(dtype=float)
             grp_feats = compute_power_triangle_features(grp_p, grp_pf)
+            _, _, local_std_pf = self._extract_power_pf_curve(grp_p, grp_pf)
             baselines[str(app_name)] = {
                 "samples": int(len(grp)),
                 "mean_power_w": round(float(grp_p.mean()), 2),
@@ -163,6 +165,7 @@ class NILMClassifier:
                 "max_power_w": round(float(grp_p.max()), 2),
                 "mean_pf": round(float(grp_pf.mean()), 3),
                 "std_pf": round(float(grp_pf.std(ddof=0)), 3),
+                "local_std_pf": round(local_std_pf, 4),
                 "min_pf": round(float(grp_pf.min()), 3),
                 "max_pf": round(float(grp_pf.max()), 3),
                 "mean_apparent_va": round(float(grp_feats[:, 2].mean()), 2),
@@ -186,7 +189,12 @@ class NILMClassifier:
         if cv_folds >= 2:
             skf = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
             rf_oof_pred = cross_val_predict(
-                RandomForestClassifier(n_estimators=100, max_depth=8, random_state=42),
+                RandomForestClassifier(
+                    n_estimators=100,
+                    max_depth=8,
+                    class_weight="balanced_subsample",
+                    random_state=42,
+                ),
                 X,
                 y,
                 cv=skf,
@@ -271,14 +279,37 @@ class NILMClassifier:
         }
         return self.metrics
 
+    @staticmethod
+    def _extract_power_pf_curve(
+        pts_p: np.ndarray, pts_pf: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, float]:
+        """Collapse duplicate power levels into a sorted `(P -> PF)` curve and local PF residual SD."""
+        rounded_p = np.round(pts_p, 1)
+        unique_p = np.unique(rounded_p)
+        curve_p = np.empty(len(unique_p), dtype=float)
+        curve_pf = np.empty(len(unique_p), dtype=float)
+        for idx, rp in enumerate(unique_p):
+            mask = rounded_p == rp
+            curve_p[idx] = float(pts_p[mask].mean())
+            curve_pf[idx] = float(pts_pf[mask].mean())
+        order = np.argsort(curve_p)
+        curve_p = curve_p[order]
+        curve_pf = curve_pf[order]
+
+        if len(curve_p) >= 2:
+            expected = np.interp(pts_p, curve_p, curve_pf)
+        else:
+            expected = np.full_like(pts_pf, curve_pf[0])
+        local_std_pf = float(np.sqrt(np.mean((pts_pf - expected) ** 2)))
+        return curve_p, curve_pf, local_std_pf
+
     def _compute_ood_distance(self, power_w: float, pf: float, appliance: str) -> float:
         """Compute normalized 2D (Power, PF) distance to a class's calibrated trajectory.
 
-        Supports Type I (fixed), Type II (multi-state), and Type III (continuously
-        variable, e.g. laptops / inverter loads) appliances by evaluating:
-          1. Nearest calibrated sample of `appliance` in normalized (P, PF) space.
-          2. Piecewise-linear interpolation along the class's (P -> PF) curve
-             between calibrated operating states.
+        Uses local PF residual dispersion around the `(P -> PF)` curve (floor `0.018` PF)
+        and local power neighborhood scaling (`max(8% P, 1.5 W)`) so distinct SMPS loads
+        sharing the same wattage band (e.g., 10–14 W monitor at PF 0.41 vs USB-PD charger
+        taper at PF 0.49–0.52) do not bleed across curves.
         """
         baseline = self.baselines.get(appliance)
         if baseline is None:
@@ -290,30 +321,29 @@ class NILMClassifier:
 
         pts_p = sub["Power"].to_numpy(dtype=float)
         pts_pf = sub["PF"].to_numpy(dtype=float)
-        order = np.argsort(pts_p)
-        pts_p = pts_p[order]
-        pts_pf = pts_pf[order]
+        curve_p, curve_pf, local_std_pf = self._extract_power_pf_curve(pts_p, pts_pf)
 
-        sigma_pf = max(float(baseline["std_pf"]), 0.08)
+        sigma_pf = max(float(baseline.get("local_std_pf", local_std_pf)), 0.018)
 
-        # 1. Nearest individual calibrated sample
-        sigma_p_pts = np.maximum(0.15 * np.maximum(pts_p, 1.0), 4.0)
+        # 1. Nearest calibrated operating point in tight local (P, PF) space
+        sigma_p_pts = np.maximum(0.08 * np.maximum(pts_p, 1.0), 1.5)
         z_p = np.abs(power_w - pts_p) / sigma_p_pts
         z_pf = np.abs(pf - pts_pf) / sigma_pf
         best_dist = float(np.min(np.hypot(z_p, z_pf)))
 
-        # 2. Interpolated operating curve between calibrated states (for variable loads)
-        if len(pts_p) >= 2 and pts_p[0] <= power_w <= pts_p[-1]:
-            for idx in range(len(pts_p) - 1):
-                p0, p1 = float(pts_p[idx]), float(pts_p[idx + 1])
-                if p1 > p0 and p0 <= power_w <= p1:
-                    t = (power_w - p0) / (p1 - p0)
-                    expected_pf = float(pts_pf[idx]) + t * (float(pts_pf[idx + 1]) - float(pts_pf[idx]))
-                    seg_dist = abs(pf - expected_pf) / sigma_pf
-                    if seg_dist < best_dist:
-                        best_dist = seg_dist
+        # 2. Piecewise-linear operating curve between calibrated states (for variable loads)
+        if len(curve_p) >= 2 and curve_p[0] <= power_w <= curve_p[-1]:
+            expected_pf = float(np.interp(power_w, curve_p, curve_pf))
+            seg_dist = abs(pf - expected_pf) / sigma_pf
+            if seg_dist < best_dist:
+                best_dist = seg_dist
 
         return best_dist
+
+    def ood_distance_for(self, power_w: float, pf: float, appliance: str) -> float:
+        """Thread-safe public query for normalized `(P, PF)` distance to `appliance`."""
+        with self._lock:
+            return self._compute_ood_distance(float(power_w), float(pf), appliance.strip().upper())
 
     def predict(self, power_w: float, pf: float) -> dict[str, Any]:
         """Classify active load from [Power, PF] with power-triangle features & OOD guard."""
@@ -347,13 +377,30 @@ class NILMClassifier:
 
             probs = rf.predict_proba(x)[0]
             model_classes = [str(c) for c in rf.classes_]
-            best_idx = int(np.argmax(probs))
+            ranked_indices = [int(i) for i in np.argsort(probs)[::-1]]
+            best_idx = ranked_indices[0]
             raw_pred = model_classes[best_idx]
             rf_prob = float(probs[best_idx])
 
             knn_pred = str(knn.predict(x)[0]) if knn is not None else None
             ood_distance = self._compute_ood_distance(power_w, pf, raw_pred)
             distance_out_of_range = ood_distance > self.ood_distance_threshold
+
+            # If top axis-aligned RF vote is outside its OOD curve, check if a strong
+            # runner-up class (>= 0.35 tree vote) actually lies inside its calibrated curve.
+            if distance_out_of_range and len(ranked_indices) > 1:
+                for alt_idx in ranked_indices[1:]:
+                    alt_prob = float(probs[alt_idx])
+                    if alt_prob < 0.35:
+                        break
+                    alt_cls = model_classes[alt_idx]
+                    alt_dist = self._compute_ood_distance(power_w, pf, alt_cls)
+                    if alt_dist <= self.ood_distance_threshold:
+                        raw_pred = alt_cls
+                        rf_prob = max(alt_prob, self.confidence_threshold)
+                        ood_distance = alt_dist
+                        distance_out_of_range = False
+                        break
 
             # Honest confidence when only 1 class is calibrated: decay smoothly with OOD distance
             if len(model_classes) == 1:
@@ -403,6 +450,19 @@ class NILMClassifier:
         self.df[["Power", "PF", "Appliance"]].to_csv(tmp_path, index=False)
         os.replace(tmp_path, self.real_csv_path)
         self.dataset_source = "calibration_real.csv"
+
+    def replace_samples(self, new_rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """Atomically replace calibration_real.csv with `new_rows` (used for cloud backup hydration)."""
+        incoming = self._clean_dataframe(pd.DataFrame(new_rows))
+        if incoming.empty:
+            raise ValueError(
+                "No valid calibration samples (Power > 0, 0 <= PF <= 1, non-empty Appliance required)."
+            )
+
+        with self._lock:
+            self.df = incoming
+            self._save_real_csv()
+            return self._fit_models()
 
     def add_samples(
         self, new_rows: list[dict[str, Any]], replace_baseline: bool = False

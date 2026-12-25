@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voltsense-shell-v2-31';
+const CACHE_NAME = 'voltsense-shell-v2-32';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

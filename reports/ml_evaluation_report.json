@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-25T03:51:52.122835+06:00",
+  "generated_at": "2026-12-25T18:17:46.256619+06:00",
   "nilm_evaluation": {
-    "trained_at": "2026-12-24T21:51:50.763135+00:00",
+    "trained_at": "2026-12-25T12:17:42.571490+00:00",
     "dataset_source": "calibration_real.csv",
     "is_real_calibrated": true,
-    "total_samples": 40,
+    "total_samples": 63,
     "num_classes": 3,
     "classes": [
       "MSI PRO MP225",
@@ -24,12 +24,12 @@
       "max_depth": 8,
       "train_accuracy": 1.0,
       "cv_folds": 5,
-      "cv_accuracy": 1.0,
+      "cv_accuracy": 0.9683,
       "feature_importance": {
-        "power": 0.2491,
-        "pf": 0.2829,
-        "apparent_va": 0.2447,
-        "non_active_var": 0.2234
+        "power": 0.2525,
+        "pf": 0.384,
+        "apparent_va": 0.1748,
+        "non_active_var": 0.1887
       }
     },
     "knn_benchmark": {
@@ -47,7 +47,7 @@
       ],
       "matrix": [
         [
-          24,
+          29,
           0,
           0
         ],
@@ -57,18 +57,18 @@
           0
         ],
         [
+          2,
           0,
-          0,
-          8
+          24
         ]
       ]
     },
     "classification_report": {
       "MSI PRO MP225": {
-        "precision": 1.0,
+        "precision": 0.9354838709677419,
         "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 24.0
+        "f1-score": 0.9666666666666667,
+        "support": 29.0
       },
       "PREDATORLAPTOP": {
         "precision": 1.0,
@@ -78,37 +78,38 @@
       },
       "XIAOMI 45W": {
         "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 8.0
+        "recall": 0.9230769230769231,
+        "f1-score": 0.96,
+        "support": 26.0
       },
-      "accuracy": 1.0,
+      "accuracy": 0.9682539682539683,
       "macro avg": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 40.0
+        "precision": 0.978494623655914,
+        "recall": 0.9743589743589745,
+        "f1-score": 0.9755555555555556,
+        "support": 63.0
       },
       "weighted avg": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 40.0
+        "precision": 0.9703020993343573,
+        "recall": 0.9682539682539683,
+        "f1-score": 0.9681481481481481,
+        "support": 63.0
       }
     },
     "baselines": {
       "MSI PRO MP225": {
-        "samples": 24,
-        "mean_power_w": 11.69,
-        "std_power_w": 5.15,
+        "samples": 29,
+        "mean_power_w": 11.46,
+        "std_power_w": 4.71,
         "min_power_w": 7.0,
         "max_power_w": 18.9,
-        "mean_pf": 0.417,
-        "std_pf": 0.062,
+        "mean_pf": 0.418,
+        "std_pf": 0.057,
+        "local_std_pf": 0.0013,
         "min_pf": 0.35,
         "max_pf": 0.5,
-        "mean_apparent_va": 26.91,
-        "mean_non_active_var": 24.16
+        "mean_apparent_va": 26.49,
+        "mean_non_active_var": 23.83
       },
       "PREDATORLAPTOP": {
         "samples": 8,
@@ -118,35 +119,37 @@
         "max_power_w": 72.1,
         "mean_pf": 0.816,
         "std_pf": 0.013,
+        "local_std_pf": 0.0,
         "min_pf": 0.79,
         "max_pf": 0.83,
         "mean_apparent_va": 82.16,
         "mean_non_active_var": 47.35
       },
       "XIAOMI 45W": {
-        "samples": 8,
-        "mean_power_w": 32.02,
-        "std_power_w": 0.39,
-        "min_power_w": 31.8,
+        "samples": 26,
+        "mean_power_w": 23.05,
+        "std_power_w": 8.84,
+        "min_power_w": 10.3,
         "max_power_w": 32.7,
-        "mean_pf": 0.6,
-        "std_pf": 0.0,
-        "min_pf": 0.6,
-        "max_pf": 0.6,
-        "mean_apparent_va": 53.38,
-        "mean_non_active_var": 42.7
+        "mean_pf": 0.568,
+        "std_pf": 0.054,
+        "local_std_pf": 0.0,
+        "min_pf": 0.48,
+        "max_pf": 0.62,
+        "mean_apparent_va": 39.46,
+        "mean_non_active_var": 31.95
       }
     }
   },
   "anomaly_summary": {
-    "total_history_rows": 500,
-    "valid_voltage_rows": 500,
-    "active_load_rows": 499,
-    "filtered_zero_v_rows": 0,
+    "total_history_rows": 2335,
+    "valid_voltage_rows": 1773,
+    "active_load_rows": 1577,
+    "filtered_zero_v_rows": 562,
     "filtered_corrupt_rows": 0,
     "isolation_forest_ready": true,
-    "anomaly_count": 6,
-    "normal_count": 493
+    "anomaly_count": 41,
+    "normal_count": 1536
   },
   "berc_worked_examples": {
     "50_kwh": {
@@ -514,10 +517,5 @@
       ]
     }
   },
-  "figures": [
-    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/nilm_decision_boundary.png",
-    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/nilm_model_evaluation.png",
-    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/berc_tariff_curve.png",
-    "/home/azaz/CodingProjectsData/power-meter-esp32/reports/figures/isolation_forest_scores.png"
-  ]
+  "figures": []
 }

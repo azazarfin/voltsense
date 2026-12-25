@@ -205,7 +205,7 @@ export function HomeView({
                   className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                     health.status === 'HEALTHY'
                       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                      : health.status === 'HIGH_LOAD'
+                      : health.status === 'HIGH_LOAD' || health.status === 'LOW_LOAD'
                         ? 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'
                         : health.status === 'UNBENCHMARKED'
                           ? 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
@@ -216,9 +216,11 @@ export function HomeView({
                     ? 'Healthy'
                     : health.status === 'HIGH_LOAD'
                       ? 'High load'
-                      : health.status === 'UNBENCHMARKED'
-                        ? 'Uncalibrated'
-                        : 'Check appliance'}
+                      : health.status === 'LOW_LOAD'
+                        ? 'Low-power taper'
+                        : health.status === 'UNBENCHMARKED'
+                          ? 'Uncalibrated'
+                          : 'Check appliance'}
                 </span>
               )}
             </div>
@@ -558,9 +560,11 @@ export function HomeView({
               ? 'Drawing within baseline'
               : health?.status === 'HIGH_LOAD'
                 ? 'Dynamic high-load state'
-                : health?.status === 'WARNING' || health?.status === 'DEGRADED'
-                  ? 'Drift from baseline'
-                  : 'Manage learned devices'}
+                : health?.status === 'LOW_LOAD'
+                  ? 'Low-power taper state'
+                  : health?.status === 'WARNING' || health?.status === 'DEGRADED'
+                    ? 'Drift from baseline'
+                    : 'Manage learned devices'}
           </div>
         </button>
       </div>

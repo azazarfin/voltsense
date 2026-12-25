@@ -165,17 +165,28 @@ def analyze_device_usage(
     )
 
     for idx in np.flatnonzero(active_mask):
-        raw = raw_loads[idx].strip().upper()
-        if raw in known_classes and not raw.startswith("FAULT"):
-            resolved_labels[idx] = raw
-            continue
-
-        key = (round(float(powers[idx]), 1), round(float(pfs[idx]), 2))
+        p_val = float(powers[idx])
+        pf_val = float(pfs[idx])
+        key = (round(p_val, 1), round(pf_val, 2))
         cached = pred_cache.get(key)
         if cached is None:
-            pred = nilm.predict(float(powers[idx]), float(pfs[idx]))
+            pred = nilm.predict(p_val, pf_val)
             cached = "UNRECOGNIZED" if pred["is_unknown"] else str(pred["appliance"])
             pred_cache[key] = cached
+
+        raw = raw_loads[idx].strip().upper()
+        if raw in known_classes and not raw.startswith("FAULT"):
+            if cached == raw or cached == "UNRECOGNIZED":
+                # Keep logged label when classifier agrees OR during an uncalibrated
+                # dynamic session burst (e.g., 140 W laptop benchmark on PREDATORLAPTOP).
+                resolved_labels[idx] = raw
+                continue
+            # Classifier positively matched a different class: keep `raw` only if `(p, pf)`
+            # still lies inside `raw`'s calibrated trajectory; otherwise heal stale label.
+            if nilm.ood_distance_for(p_val, pf_val, raw) <= nilm.ood_distance_threshold:
+                resolved_labels[idx] = raw
+                continue
+
         resolved_labels[idx] = cached
 
     work["resolved_device"] = resolved_labels

@@ -100,8 +100,8 @@ async def lifespan(_app: FastAPI):
             firebase_client.get_calibration_backup(),
         )
         security_manager.hydrate_cloud_meta(cloud_meta)
-        if isinstance(cloud_cal, list) and len(cloud_cal) > len(nilm_classifier.df):
-            await asyncio.to_thread(nilm_classifier.add_samples, cloud_cal, True)
+        if isinstance(cloud_cal, list) and len(cloud_cal) > 0:
+            await asyncio.to_thread(nilm_classifier.replace_samples, cloud_cal)
         elif nilm_classifier.dataset_source == "calibration_real.csv" and not cloud_cal:
             await _mirror_calibration_backup()
     except Exception as exc:

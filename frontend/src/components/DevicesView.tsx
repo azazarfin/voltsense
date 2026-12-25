@@ -204,7 +204,7 @@ export function DevicesView({
                 className={`rounded-full px-2.5 py-1 font-medium ${
                   health.status === 'HEALTHY'
                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                    : health.status === 'HIGH_LOAD'
+                    : health.status === 'HIGH_LOAD' || health.status === 'LOW_LOAD'
                       ? 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'
                       : 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
                 }`}
@@ -213,7 +213,9 @@ export function DevicesView({
                   ? 'Healthy'
                   : health.status === 'HIGH_LOAD'
                     ? 'Dynamic high load'
-                    : `${(health.power_drift_pct ?? 0) > 0 ? '+' : ''}${(health.power_drift_pct ?? 0).toFixed(1)}% drift`}
+                    : health.status === 'LOW_LOAD'
+                      ? 'Low-power taper'
+                      : `${(health.power_drift_pct ?? 0) > 0 ? '+' : ''}${(health.power_drift_pct ?? 0).toFixed(1)}% drift`}
               </span>
             )}
           </div>

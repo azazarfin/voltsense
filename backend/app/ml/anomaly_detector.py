@@ -376,18 +376,24 @@ class AnomalyDetector:
                 **base,
             }
 
-        # Single-socket continuous session high-load state (e.g. laptop benchmark <85% socket limit)
+        # Single-socket continuous session dynamic load states (upward burst <85% socket limit
+        # or downward SMPS charging taper while continuously plugged in)
         if (
             not is_unknown
             and appliance
             and appliance_baseline is not None
-            and health_status == "HIGH_LOAD"
+            and health_status in {"HIGH_LOAD", "LOW_LOAD"}
             and power_w < self.max_power_w * 0.85
         ):
+            state_desc = (
+                "Dynamic high-load state"
+                if health_status == "HIGH_LOAD"
+                else "Low-power taper state"
+            )
             return {
                 "status": "NORMAL",
                 "is_anomaly": False,
-                "label": f"Dynamic high-load state on {appliance} ({power_w:.1f} W)",
+                "label": f"{state_desc} on {appliance} ({power_w:.1f} W)",
                 "anomaly_score": round(max(score, 0.0), 4),
                 "method": "isolation_forest",
                 **base,

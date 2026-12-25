@@ -95,15 +95,15 @@ Full circuit topology and AC wiring analysis: [`docs/hardware-architecture.md`](
 
 ## Empirical NILM Benchmark Results
 
-Evaluated on real measured AC signatures (`data/calibration_real.csv`, `n = 40` samples across 3 distinct SMPS / Active-PFC loads) using **5-fold Stratified Out-of-Fold Cross-Validation**:
+Evaluated on real measured AC signatures (`data/calibration_real.csv`, `n = 63` samples across 3 distinct SMPS / Active-PFC loads — including overlapping `10–19 W` monitor vs. USB-PD CV-taper states) using **5-fold Stratified Out-of-Fold Cross-Validation**:
 
 | Calibrated Load | Samples | Active Power ($P$) | Range (W) | Power Factor ($\text{PF}$) | Apparent ($S$) | Non-Active ($N$) |
 |---|---:|---:|---:|---:|---:|---:|
-| `MSI PRO MP225` (21.5" IPS Monitor) | 24 | `11.7 +/- 5.2 W` | `7.0 – 18.9` | `0.42 +/- 0.06` | `26.9 VA` | `24.2 VAR` |
-| `XIAOMI 45W` (GaN/SMPS Fast Charger) | 8 | `32.0 +/- 0.4 W` | `31.8 – 32.7` | `0.60 +/- 0.00` | `53.4 VA` | `42.7 VAR` |
+| `MSI PRO MP225` (21.5" IPS Monitor) | 29 | `11.5 +/- 4.7 W` | `7.0 – 18.9` | `0.42 +/- 0.06` | `26.5 VA` | `23.8 VAR` |
+| `XIAOMI 45W` (USB-PD Bulk + CV Taper) | 26 | `23.1 +/- 8.8 W` | `10.3 – 32.7` | `0.57 +/- 0.05` | `39.5 VA` | `31.9 VAR` |
 | `PREDATORLAPTOP` (Active-PFC Workstation) | 8 | `67.1 +/- 4.8 W` | `57.1 – 72.1` | `0.82 +/- 0.01` | `82.2 VA` | `47.4 VAR` |
 
-- **Random Forest (`n=100, depth=8`) 5-Fold OOF Accuracy:** **`100.0%`** (Feature importances: `P = 0.25`, `PF = 0.28`, `S = 0.24`, `N = 0.22`)
+- **Random Forest (`n=100, depth=8`) 5-Fold OOF Accuracy:** **`96.8%`** (Feature importances: `PF = 0.38`, `P = 0.25`, `N = 0.19`, `S = 0.17`)
 - **Distance-Weighted KNN (`k=3`) 5-Fold OOF Accuracy:** **`100.0%`**
 - **Runtime Overhead:** `< 0.1%` steady-state CPU (`6` threads with `OPENBLAS_NUM_THREADS=1` and 20-second DataFrame memoization).
 

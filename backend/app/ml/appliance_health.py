@@ -116,6 +116,12 @@ def evaluate_appliance_health(
             f"Dynamic High Load — {power_w:.1f} W (calibrated up to {max_p:.1f} W; "
             "record load samples to widen profile)"
         )
+    elif session_retained and (under_draw or low_pf) and not high_draw:
+        status = "LOW_LOAD"
+        label = (
+            f"Dynamic Low-Power Taper — {power_w:.1f} W on active {appliance} session "
+            f"(calibrated {min_p:.1f}–{max_p:.1f} W)"
+        )
     elif (high_draw or under_draw) and low_pf:
         status = "DEGRADED"
         label = f"Degraded — {power_drift_pct:+.1f}% power drift & {pf_drift_pct:.1f}% PF drop"

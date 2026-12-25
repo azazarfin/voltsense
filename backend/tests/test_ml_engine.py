@@ -542,5 +542,100 @@ def test_admin_security_manager_pbkdf2_hmac_revocation_and_locks(tmp_path: Path)
     assert len(reloaded.admin_state_snapshot()["audit_log"]) >= 2
 
 
+def test_xiaomi_45w_taper_vs_msi_monitor_separation_and_session_lock(tmp_path: Path) -> None:
+    """Regression test for USB-PD CV taper vs low-wattage LED monitor disaggregation:
+    1. Tighter local PF OOD envelope rejects (13.0 W, PF 0.51) against MSI PRO MP225
+       even when XIAOMI 45W is only calibrated at 31.8-32.7 W bulk charge.
+    2. Strict single-socket session lock keeps XIAOMI 45W locked across the entire
+       32 W -> 18.8 W -> 13.0 W -> 7.0 W taper until physically unplugged (< 1.5 W).
+    3. Full real calibration dataset separates cold plug-ins of XIAOMI 45W (10-14 W,
+       PF 0.48-0.53) vs MSI PRO MP225 (10.3 W, PF 0.42).
+    """
+    # Part 1 & 2: Bulk-only XIAOMI 45W calibration (reproducing the exact pre-taper setup)
+    bulk_only_csv = tmp_path / "bulk_only.csv"
+    bulk_only_csv.write_text(
+        "Power,PF,Appliance\n"
+        "31.8,0.60,XIAOMI 45W\n"
+        "32.7,0.60,XIAOMI 45W\n"
+        "57.1,0.79,PREDATORLAPTOP\n"
+        "69.1,0.82,PREDATORLAPTOP\n"
+        "72.1,0.83,PREDATORLAPTOP\n"
+        "7.0,0.35,MSI PRO MP225\n"
+        "9.2,0.40,MSI PRO MP225\n"
+        "18.9,0.50,MSI PRO MP225\n",
+        encoding="utf-8",
+    )
+    nilm_bulk = NILMClassifier(real_csv_path=bulk_only_csv, baseline_csv_path=BASELINE_CSV)
+    pipeline = EnergyAnalyticsPipeline(nilm=nilm_bulk, anomaly=AnomalyDetector(min_samples=10))
+
+    # Cold plug-in at 13.0 W, PF 0.51 must NOT be labeled MSI PRO MP225 (expected PF ~0.44)
+    cold_taper = nilm_bulk.predict(13.0, 0.51)
+    assert cold_taper["is_unknown"] is True
+    assert cold_taper["appliance"] == "UNKNOWN LOAD"
+
+    # Active charging session starting at 32 W (2 confirmed frames) and tapering down
+    for p_init in (32.2, 31.8):
+        start = pipeline.run(
+            {"voltage": 243.9, "current": 0.22, "power": p_init, "pf": 0.60, "relay_status": 1, "fault": "NONE"},
+            [],
+        )
+        assert start["module_1_nilm"]["appliance"] == "XIAOMI 45W"
+
+    # Taper right through MSI PRO MP225's wattage/PF range without unplugging -> stays XIAOMI 45W!
+    for p_val, pf_val in [(23.2, 0.58), (18.8, 0.50), (13.0, 0.51), (7.0, 0.42)]:
+        step = pipeline.run(
+            {"voltage": 241.5, "current": 0.09, "power": p_val, "pf": pf_val, "relay_status": 1, "fault": "NONE"},
+            [],
+        )
+        assert step["module_1_nilm"]["appliance"] == "XIAOMI 45W"
+        assert step["module_1_nilm"]["session_retained"] is True
+        assert step["module_4_health"]["status"] in {"HEALTHY", "LOW_LOAD"}
+        assert step["module_3_anomaly"]["is_anomaly"] is False
+
+    # Unplug charger (0 W) -> session lock clears immediately
+    off = pipeline.run(
+        {"voltage": 241.5, "current": 0.0, "power": 0.0, "pf": 0.0, "relay_status": 1, "fault": "NONE"},
+        [],
+    )
+    assert off["module_1_nilm"]["appliance"] == "NO LOAD"
+
+    # Plug in MSI Pro MP225 (10.3 W, PF 0.42) -> recognized immediately as MSI PRO MP225
+    msi = pipeline.run(
+        {"voltage": 241.5, "current": 0.10, "power": 10.3, "pf": 0.42, "relay_status": 1, "fault": "NONE"},
+        [],
+    )
+    assert msi["module_1_nilm"]["appliance"] == "MSI PRO MP225"
+    assert msi["module_1_nilm"]["is_unknown"] is False
+
+    # Part 3: Full production calibration_real.csv separates cold plug-ins at 10-13 W
+    real_csv = Path(__file__).resolve().parents[2] / "data" / "calibration_real.csv"
+    nilm_prod = NILMClassifier(real_csv_path=real_csv, baseline_csv_path=BASELINE_CSV)
+    assert nilm_prod.predict(13.0, 0.51)["appliance"] == "XIAOMI 45W"
+    assert nilm_prod.predict(10.3, 0.48)["appliance"] == "XIAOMI 45W"
+    assert nilm_prod.predict(10.3, 0.42)["appliance"] == "MSI PRO MP225"
+
+
+def test_cloud_calibration_replace_samples_prevents_startup_duplication(tmp_path: Path) -> None:
+    real_csv = tmp_path / "real_hydrate.csv"
+    real_csv.write_text(
+        "Power,PF,Appliance\n31.8,0.60,XIAOMI 45W\n10.3,0.42,MSI PRO MP225\n",
+        encoding="utf-8",
+    )
+    nilm = NILMClassifier(real_csv_path=real_csv, baseline_csv_path=BASELINE_CSV)
+    assert len(nilm.df) == 2
+
+    cloud_backup = [
+        {"Power": 31.8, "PF": 0.60, "Appliance": "XIAOMI 45W"},
+        {"Power": 13.0, "PF": 0.51, "Appliance": "XIAOMI 45W"},
+        {"Power": 10.3, "PF": 0.42, "Appliance": "MSI PRO MP225"},
+    ]
+    # Simulate multiple Render container cold-start hydrations: row count must never double
+    nilm.replace_samples(cloud_backup)
+    assert len(nilm.df) == 3
+    nilm.replace_samples(cloud_backup)
+    assert len(nilm.df) == 3
+
+
+
 
 

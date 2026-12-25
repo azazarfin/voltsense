@@ -54,10 +54,13 @@ class EnergyAnalyticsPipeline:
         self.max_power_w = max_power_w
         self.max_voltage_v = max_voltage_v
 
-        # Single-socket continuous plug-session state (tracks variable loads like
-        # laptops that ramp wattage without being physically unplugged)
+        # Single-socket continuous plug-session state (locks identity across both
+        # upward dynamic bursts and downward SMPS charging tapers until unplugged)
         self._session_appliance: str | None = None
         self._session_confidence: float = 0.0
+        self._session_frames: int = 0
+        self._session_last_power_w: float = 0.0
+        self._session_cal_sig: str | None = None
 
         # Memoized history preparation & slow-changing 20s historical aggregations
         self._cached_hist_key: tuple[int, str | None, str | None] | None = None
@@ -66,9 +69,11 @@ class EnergyAnalyticsPipeline:
         self._cached_device_usage_base: dict[str, Any] | None = None
 
     def reset_session(self) -> None:
-        """Clear locked plug-session identity (called on unplug, relay-off, or fault)."""
+        """Clear locked plug-session identity (called on unplug, relay-off, fault, or recalibration)."""
         self._session_appliance = None
         self._session_confidence = 0.0
+        self._session_frames = 0
+        self._session_last_power_w = 0.0
 
     def _run_nilm(
         self,
@@ -146,35 +151,67 @@ class EnergyAnalyticsPipeline:
                 "derived_features": {"apparent_va": 0.0, "non_active_var": 0.0},
             }
 
+        # Re-evaluate immediately whenever calibration dataset is updated
+        cal_sig = str(self.nilm.metrics.get("trained_at", ""))
+        if cal_sig != self._session_cal_sig:
+            self.reset_session()
+            self._session_cal_sig = cal_sig
+
         res = self.nilm.predict(power_w, pf)
 
         # Invalidate stale session lock if user deleted that appliance class
         if self._session_appliance and self._session_appliance not in self.nilm.baselines:
             self.reset_session()
 
-        if not res["is_unknown"]:
-            self._session_appliance = res["appliance"]
-            self._session_confidence = float(res["confidence"])
+        if self._session_appliance is None:
+            if not res["is_unknown"]:
+                self._session_appliance = res["appliance"]
+                self._session_confidence = float(res["confidence"])
+                self._session_frames = 1
+                self._session_last_power_w = power_w
             res["session_retained"] = False
             return res
 
-        # Single-socket physics: appliance remained continuously energized (>=1.5 W)
-        # without unplugging, so an unseen wattage surge (e.g., laptop benchmark or
-        # motor turbo state) belongs to the active plug session rather than a stranger.
-        if self._session_appliance is not None:
-            retained = dict(res)
-            retained["appliance"] = self._session_appliance
-            retained["oled_label"] = self._session_appliance[:15]
-            retained["is_unknown"] = False
-            retained["session_retained"] = True
-            retained["confidence"] = round(max(0.65, self._session_confidence * 0.85), 3)
-            retained["session_note"] = (
-                f"Dynamic load shift ({power_w:.1f} W) — retained from active plug session"
-            )
-            return retained
+        # Same appliance directly matched — strengthen active session lock
+        if not res["is_unknown"] and res["appliance"] == self._session_appliance:
+            self._session_confidence = float(res["confidence"])
+            self._session_frames += 1
+            self._session_last_power_w = power_w
+            res["session_retained"] = False
+            return res
 
-        res["session_retained"] = False
-        return res
+        # Guard against a single partial-window PZEM reading on initial plug insertion:
+        # if only 1 frame was seen and power jumped upward (>10 W) into a different known load,
+        # adopt the settled steady-state appliance before locking the session.
+        if (
+            self._session_frames < 2
+            and not res["is_unknown"]
+            and res["appliance"] != self._session_appliance
+            and power_w > self._session_last_power_w + 10.0
+        ):
+            self._session_appliance = res["appliance"]
+            self._session_confidence = float(res["confidence"])
+            self._session_frames = 1
+            self._session_last_power_w = power_w
+            res["session_retained"] = False
+            return res
+
+        # Strict Single-Socket Session Continuity: socket remained continuously energized
+        # (>= 1.5 W) without unplugging, so neither upward bursts (laptop CPU/GPU load)
+        # nor downward CV charging tapers (Xiaomi 45W 32 W -> 13 W -> 7 W) can morph the
+        # plugged physical device into a different appliance without passing through 0 W.
+        self._session_frames += 1
+        self._session_last_power_w = power_w
+        retained = dict(res)
+        retained["appliance"] = self._session_appliance
+        retained["oled_label"] = self._session_appliance[:15]
+        retained["is_unknown"] = False
+        retained["session_retained"] = True
+        retained["confidence"] = round(max(0.70, self._session_confidence * 0.88), 3)
+        retained["session_note"] = (
+            f"Continuous plug session ({power_w:.1f} W) — locked to {self._session_appliance} until unplugged"
+        )
+        return retained
 
     def _get_prepared_history(self, history_records: list[dict[str, Any]]) -> PreparedHistory:
         first_id = (
