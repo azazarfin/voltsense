@@ -513,30 +513,36 @@ export function UsageView({ analytics, liveData, history, onNavigate }: UsageVie
               </div>
 
               {/* Right: Detailed Per-Device Breakdown Table */}
-              <div className="overflow-x-auto lg:col-span-7">
-                <table className="w-full text-left text-xs">
+              <div className="-mx-1 overflow-x-auto px-1 lg:col-span-7">
+                <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
-                      <th className="pb-2 font-medium">Appliance</th>
-                      <th className="pb-2 text-right font-medium">Energy</th>
-                      <th className="hidden pb-2 text-right font-medium sm:table-cell">Runtime</th>
-                      <th className="hidden pb-2 text-right font-medium sm:table-cell">
+                      <th className="pb-2 pr-3 font-medium">Appliance</th>
+                      <th className="whitespace-nowrap pb-2 pl-3.5 text-right font-medium sm:pl-4">
+                        Energy
+                      </th>
+                      <th className="hidden whitespace-nowrap pb-2 pl-4 text-right font-medium sm:table-cell">
+                        Runtime
+                      </th>
+                      <th className="hidden whitespace-nowrap pb-2 pl-4 text-right font-medium sm:table-cell">
                         Avg / Peak
                       </th>
-                      <th className="pb-2 text-right font-medium">Est. cost</th>
+                      <th className="whitespace-nowrap pb-2 pl-3.5 text-right font-medium sm:pl-4">
+                        Est. cost
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]">
                     {devices.map((dev, idx) => (
                       <tr key={dev.appliance}>
-                        <td className="py-2.5 pr-2">
-                          <div className="flex items-center gap-2">
+                        <td className="py-3 pr-3 align-top">
+                          <div className="flex items-start gap-2">
                             <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{ backgroundColor: getDeviceColor(dev.appliance, idx) }}
                             />
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                 <span className="font-medium text-[var(--text-primary)]">
                                   {formatApplianceLabel(dev.appliance)}
                                 </span>
@@ -550,60 +556,67 @@ export function UsageView({ analytics, liveData, history, onNavigate }: UsageVie
                                   <button
                                     type="button"
                                     onClick={() => onNavigate('devices')}
-                                    className="text-[11px] font-medium text-teal-600 hover:underline dark:text-teal-400"
+                                    className="whitespace-nowrap text-[11px] font-medium text-teal-600 hover:underline dark:text-teal-400"
                                   >
                                     Learn →
                                   </button>
                                 )}
                               </div>
-                              <div className="font-data text-[11px] text-[var(--text-muted)]">
-                                <span className="sm:hidden">
-                                  {formatDurationMinutes(dev.active_minutes)} ·{' '}
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-data text-[11px] text-[var(--text-muted)]">
+                                <span className="whitespace-nowrap sm:hidden">
+                                  {formatDurationMinutes(dev.active_minutes)} ·
                                 </span>
-                                PF {(dev.avg_pf ?? 0).toFixed(2)} · seen {dev.last_seen_bdt}
+                                <span className="whitespace-nowrap">
+                                  PF {(dev.avg_pf ?? 0).toFixed(2)} ·
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  seen {dev.last_seen_bdt}
+                                </span>
                               </div>
                             </div>
                           </div>
                         </td>
 
-                        <td className="whitespace-nowrap py-2.5 pl-2 text-right font-data">
+                        <td className="whitespace-nowrap py-3 pl-3.5 text-right align-top font-data tabular-nums sm:pl-4">
                           <div className="font-medium text-[var(--text-primary)]">
                             {dev.energy_wh >= 1000
                               ? `${dev.energy_kwh.toFixed(2)} kWh`
                               : `${dev.energy_wh.toFixed(1)} Wh`}
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             {dev.share_pct.toFixed(1)}%
                           </div>
                         </td>
 
-                        <td className="hidden whitespace-nowrap py-2.5 pl-2 text-right font-data sm:table-cell">
+                        <td className="hidden whitespace-nowrap py-3 pl-4 text-right align-top font-data tabular-nums sm:table-cell">
                           <div className="text-[var(--text-secondary)]">
                             {formatDurationMinutes(dev.active_minutes)}
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             {dev.samples} logs
                           </div>
                         </td>
 
-                        <td className="hidden whitespace-nowrap py-2.5 pl-2 text-right font-data sm:table-cell">
+                        <td className="hidden whitespace-nowrap py-3 pl-4 text-right align-top font-data tabular-nums sm:table-cell">
                           <div className="text-[var(--text-secondary)]">
                             {dev.avg_power_w.toFixed(1)} W
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)]">
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             peak {dev.peak_power_w.toFixed(0)} W
                           </div>
                         </td>
 
-                        <td className="whitespace-nowrap py-2.5 pl-2 text-right font-data">
+                        <td className="whitespace-nowrap py-3 pl-3.5 text-right align-top font-data tabular-nums sm:pl-4">
                           <div className="font-medium text-[var(--text-primary)]">
                             ৳{dev.monthly_cost_share_bdt.toFixed(0)}
                             <span className="text-[10px] font-normal text-[var(--text-muted)]">
                               /mo
                             </span>
                           </div>
-                          <div className="text-[11px] text-[var(--text-muted)]">
-                            ৳{dev.estimated_cost_bdt.toFixed(2)} logged
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                            ৳{dev.estimated_cost_bdt.toFixed(2)}
+                            <span className="hidden sm:inline"> logged</span>
+                            <span className="sm:hidden"> used</span>
                           </div>
                         </td>
                       </tr>
@@ -838,14 +851,20 @@ export function UsageView({ analytics, liveData, history, onNavigate }: UsageVie
             </div>
           </div>
 
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="-mx-1 mt-3 overflow-x-auto px-1">
+            <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="text-[var(--text-muted)]">
-                  <th className="py-1.5 font-medium">Tier</th>
-                  <th className="py-1.5 text-right font-medium">Rate</th>
-                  <th className="py-1.5 text-right font-medium">kWh</th>
-                  <th className="py-1.5 text-right font-medium">Amount</th>
+                <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
+                  <th className="py-1.5 pr-2 font-medium">Tier</th>
+                  <th className="whitespace-nowrap py-1.5 pl-2 text-right font-medium sm:pl-3">
+                    Rate
+                  </th>
+                  <th className="whitespace-nowrap py-1.5 pl-2 text-right font-medium sm:pl-3">
+                    kWh
+                  </th>
+                  <th className="whitespace-nowrap py-1.5 pl-2 text-right font-medium sm:pl-3">
+                    Amount
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -860,21 +879,21 @@ export function UsageView({ analytics, liveData, history, onNavigate }: UsageVie
                           : 'text-[var(--text-muted)]'
                       }
                     >
-                      <td className="py-2">
+                      <td className="py-2 pr-2 align-middle">
                         <span className="inline-flex items-center gap-1.5">
                           {activeRow && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
                           )}
-                          {row.slab}
+                          <span>{row.slab}</span>
                         </span>
                       </td>
-                      <td className="py-2 text-right font-data">
+                      <td className="whitespace-nowrap py-2 pl-2 text-right align-middle font-data tabular-nums sm:pl-3">
                         ৳{(row.rate_bdt ?? 0).toFixed(2)}
                       </td>
-                      <td className="py-2 text-right font-data">
+                      <td className="whitespace-nowrap py-2 pl-2 text-right align-middle font-data tabular-nums sm:pl-3">
                         {(row.units_kwh ?? 0).toFixed(1)}
                       </td>
-                      <td className="py-2 text-right font-data font-medium">
+                      <td className="whitespace-nowrap py-2 pl-2 text-right align-middle font-data font-medium tabular-nums sm:pl-3">
                         ৳{(row.cost_bdt ?? 0).toFixed(2)}
                       </td>
                     </tr>

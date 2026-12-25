@@ -420,33 +420,42 @@ export function AdminView({
             No control or security actions recorded yet.
           </p>
         ) : (
-          <div className="mt-4 max-h-60 overflow-y-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
+          <div className="-mx-1 mt-4 max-h-60 overflow-x-auto overflow-y-auto px-1">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="sticky top-0 bg-[var(--bg-surface)]">
                 <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
-                  <th className="pb-2 font-medium">Time (BDT)</th>
-                  <th className="pb-2 font-medium">Event</th>
-                  <th className="hidden pb-2 font-medium sm:table-cell">Details</th>
-                  <th className="pb-2 text-right font-medium">Actor</th>
+                  <th className="whitespace-nowrap pb-2 pr-3 font-medium">Time (BDT)</th>
+                  <th className="pb-2 pr-3 font-medium">Event</th>
+                  <th className="hidden pb-2 pr-3 font-medium sm:table-cell">Details</th>
+                  <th className="whitespace-nowrap pb-2 pl-3 text-right font-medium">Actor</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
-                {auditEntries.map((item) => (
-                  <tr key={item.id}>
-                    <td className="whitespace-nowrap py-2 pr-3 font-data text-[11px] text-[var(--text-muted)]">
-                      {item.time_bdt}
-                    </td>
-                    <td className="py-2 pr-3 font-medium text-[var(--text-primary)]">
-                      {item.action}
-                    </td>
-                    <td className="hidden py-2 pr-3 text-[var(--text-secondary)] sm:table-cell">
-                      {item.detail}
-                    </td>
-                    <td className="whitespace-nowrap py-2 text-right font-data text-[11px] text-[var(--text-muted)]">
-                      {item.actor}
-                    </td>
-                  </tr>
-                ))}
+                {auditEntries.map((item) => {
+                  const compactTime = item.time_bdt.replace(/^\d{4}-/, '');
+                  return (
+                    <tr key={item.id}>
+                      <td className="whitespace-nowrap py-2.5 pr-3 align-top font-data text-[11px] tabular-nums text-[var(--text-muted)]">
+                        <span className="sm:hidden">{compactTime}</span>
+                        <span className="hidden sm:inline">{item.time_bdt}</span>
+                      </td>
+                      <td className="py-2.5 pr-3 align-top">
+                        <div className="font-medium text-[var(--text-primary)]">{item.action}</div>
+                        {item.detail && (
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)] sm:hidden">
+                            {item.detail}
+                          </div>
+                        )}
+                      </td>
+                      <td className="hidden py-2.5 pr-3 align-top text-[var(--text-secondary)] sm:table-cell">
+                        {item.detail}
+                      </td>
+                      <td className="whitespace-nowrap py-2.5 pl-3 text-right align-top font-data text-[11px] text-[var(--text-muted)]">
+                        {item.actor}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

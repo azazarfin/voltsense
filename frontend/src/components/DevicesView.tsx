@@ -281,16 +281,28 @@ export function DevicesView({
         </div>
 
         {metrics && baselineEntries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
-                  <th className="py-2 font-medium">Name</th>
-                  <th className="py-2 text-right font-medium">Calibrated power</th>
-                  <th className="py-2 text-right font-medium">PF</th>
-                  <th className="hidden py-2 text-right font-medium sm:table-cell">S / N</th>
-                  <th className="py-2 text-right font-medium">Samples</th>
-                  {canMutate && <th className="py-2 text-right font-medium" />}
+                  <th className="py-2 pr-2 font-medium">Name</th>
+                  <th className="whitespace-nowrap py-2 pl-2.5 text-right font-medium sm:pl-4">
+                    <span className="sm:hidden">Power</span>
+                    <span className="hidden sm:inline">Calibrated power</span>
+                  </th>
+                  <th className="whitespace-nowrap py-2 pl-2.5 text-right font-medium sm:pl-4">
+                    PF
+                  </th>
+                  <th className="hidden whitespace-nowrap py-2 pl-4 text-right font-medium sm:table-cell">
+                    S / N
+                  </th>
+                  <th className="whitespace-nowrap py-2 pl-2.5 text-right font-medium sm:pl-4">
+                    <span className="sm:hidden">Count</span>
+                    <span className="hidden sm:inline">Samples</span>
+                  </th>
+                  {canMutate && (
+                    <th className="w-7 py-2 pl-1.5 text-right font-medium" aria-label="Actions" />
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -302,15 +314,15 @@ export function DevicesView({
 
                   return (
                     <tr key={appName}>
-                      <td className="py-2.5">
+                      <td className="py-2.5 pr-2 align-middle">
                         <div className="font-medium text-[var(--text-primary)]">{formatted}</div>
                         {formatted.toUpperCase() !== appName && (
-                          <div className="font-data text-[10px] text-[var(--text-muted)]">
-                            OLED: {appName}
+                          <div className="mt-0.5 font-data text-[10px] text-[var(--text-muted)]">
+                            {appName}
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 text-right font-data text-[var(--text-secondary)]">
+                      <td className="whitespace-nowrap py-2.5 pl-2.5 text-right align-middle font-data tabular-nums text-[var(--text-secondary)] sm:pl-4">
                         <div>{(stat.mean_power_w ?? 0).toFixed(1)} W</div>
                         {hasSpread && (
                           <div className="text-[11px] text-[var(--text-muted)]">
@@ -318,19 +330,19 @@ export function DevicesView({
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 text-right font-data text-[var(--text-secondary)]">
+                      <td className="whitespace-nowrap py-2.5 pl-2.5 text-right align-middle font-data tabular-nums text-[var(--text-secondary)] sm:pl-4">
                         {(stat.mean_pf ?? 0).toFixed(2)}
                       </td>
-                      <td className="hidden py-2.5 text-right font-data text-[var(--text-muted)] sm:table-cell">
+                      <td className="hidden whitespace-nowrap py-2.5 pl-4 text-right align-middle font-data tabular-nums text-[var(--text-muted)] sm:table-cell">
                         {typeof stat.mean_apparent_va === 'number'
                           ? `${stat.mean_apparent_va.toFixed(0)} VA / ${(stat.mean_non_active_var ?? 0).toFixed(0)} VAR`
                           : '--'}
                       </td>
-                      <td className="py-2.5 text-right font-data text-[var(--text-muted)]">
+                      <td className="whitespace-nowrap py-2.5 pl-2.5 text-right align-middle font-data tabular-nums text-[var(--text-muted)] sm:pl-4">
                         {stat.samples}
                       </td>
                       {canMutate && (
-                        <td className="py-2.5 text-right">
+                        <td className="whitespace-nowrap py-2.5 pl-1.5 text-right align-middle">
                           {confirmDeleteApp === appName ? (
                             <div className="inline-flex items-center gap-1.5">
                               <button
@@ -384,9 +396,11 @@ export function DevicesView({
           onSubmit={handleRecord}
           className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
         >
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Learn an appliance</h2>
-          <span className="font-data text-xs text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="whitespace-nowrap text-sm font-semibold text-[var(--text-primary)]">
+            Learn an appliance
+          </h2>
+          <span className="whitespace-nowrap font-data text-xs tabular-nums text-[var(--text-muted)]">
             Live: {power.toFixed(1)} W · PF {pf.toFixed(2)}
           </span>
         </div>
@@ -512,24 +526,35 @@ export function DevicesView({
                 </button>
               </form>
 
-              <div className="max-h-52 overflow-y-auto">
-                <table className="w-full text-left text-xs">
+              <div className="max-h-52 overflow-x-auto overflow-y-auto">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="sticky top-0 bg-[var(--bg-surface)]">
+                    <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
+                      <th className="py-1.5 pr-3 font-medium">Appliance</th>
+                      <th className="whitespace-nowrap py-1.5 pl-3 text-right font-medium">
+                        Power
+                      </th>
+                      <th className="whitespace-nowrap py-1.5 pl-3 text-right font-medium">PF</th>
+                      <th className="w-8 py-1.5 pl-2 text-right font-medium" aria-label="Delete" />
+                    </tr>
+                  </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]">
                     {samples.map((s) => (
                       <tr key={s.id}>
-                        <td className="py-1.5 font-medium text-[var(--text-primary)]">
+                        <td className="py-1.5 pr-3 font-medium text-[var(--text-primary)]">
                           {s.appliance}
                         </td>
-                        <td className="py-1.5 text-right font-data text-[var(--text-secondary)]">
+                        <td className="whitespace-nowrap py-1.5 pl-3 text-right font-data tabular-nums text-[var(--text-secondary)]">
                           {s.power.toFixed(1)} W
                         </td>
-                        <td className="py-1.5 text-right font-data text-[var(--text-secondary)]">
-                          PF {s.pf.toFixed(2)}
+                        <td className="whitespace-nowrap py-1.5 pl-3 text-right font-data tabular-nums text-[var(--text-secondary)]">
+                          {s.pf.toFixed(2)}
                         </td>
-                        <td className="py-1.5 text-right">
+                        <td className="whitespace-nowrap py-1.5 pl-2 text-right">
                           <button
                             type="button"
                             onClick={() => void removeSample(s.id)}
+                            aria-label={`Delete sample ${s.id}`}
                             className="p-1 text-[var(--text-muted)] hover:text-red-500"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -628,18 +653,18 @@ export function DevicesView({
                   Confusion matrix ({isOofEval ? 'Stratified out-of-fold CV' : 'In-sample training'})
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-center text-xs">
+                  <table className="min-w-[320px] w-full border-collapse text-center text-xs">
                     <thead>
                       <tr>
-                        <th className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 text-left text-[var(--text-muted)]">
+                        <th className="whitespace-nowrap border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-2 text-left text-[var(--text-muted)]">
                           Actual \ Pred
                         </th>
                         {cmLabels.map((lbl) => (
                           <th
                             key={lbl}
-                            className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 font-data text-[11px] text-[var(--text-secondary)]"
+                            className="whitespace-nowrap border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-2 font-data text-[11px] text-[var(--text-secondary)]"
                           >
-                            {lbl}
+                            {formatApplianceLabel(lbl)}
                           </th>
                         ))}
                       </tr>
@@ -647,13 +672,13 @@ export function DevicesView({
                     <tbody>
                       {cmMatrix.map((row, rIdx) => (
                         <tr key={cmLabels[rIdx] || rIdx}>
-                          <th className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 text-left font-data text-[11px] text-[var(--text-secondary)]">
-                            {cmLabels[rIdx] || rIdx}
+                          <th className="whitespace-nowrap border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-2 text-left font-data text-[11px] text-[var(--text-secondary)]">
+                            {formatApplianceLabel(cmLabels[rIdx] || String(rIdx))}
                           </th>
                           {(Array.isArray(row) ? row : []).map((val, cIdx) => (
                             <td
                               key={cIdx}
-                              className={`border border-[var(--border-hairline)] p-2 font-data ${
+                              className={`whitespace-nowrap border border-[var(--border-hairline)] px-2.5 py-2 font-data tabular-nums ${
                                 rIdx === cIdx && val > 0
                                   ? 'bg-teal-50 font-semibold text-teal-800 dark:bg-teal-500/18 dark:text-teal-300'
                                   : val > 0
